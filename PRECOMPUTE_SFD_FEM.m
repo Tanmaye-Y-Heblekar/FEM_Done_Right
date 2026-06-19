@@ -1,0 +1,32 @@
+% JAI MAHADEV GURUJI KRUPA
+% AUTHOR: TANMAYE YASHODAN HEBLEKAR
+% DATE: 28 MAY 2025
+% ABOUT: 
+% ======
+% PRECOMPUTE SHAPE FUNCTIONS AND THEIR DERIVATIVES AT THE INTEGRATION 
+% POINTS, AND THE INTEGRATION WEIGHTS FOR THE FEA SUBROUTINE.
+
+function [IPTS,WBAR,ISFL,IDSFL] = PRECOMPUTE_SFD_FEM(GFILE,NGP,P,MODE)
+    [GAUSPT,GAUSWT] = GAUSS(GFILE,NGP);
+    NGP2 = NGP*NGP;
+    PP2  = (P+1)*(P+1);
+    WBAR = reshape(GAUSWT*GAUSWT',[NGP2,1]);
+    [IPET,IPXI] = meshgrid(GAUSPT,GAUSPT);
+    IPTS  = [IPXI(:),IPET(:)];
+    ISFL  = zeros(PP2,NGP2);
+    IDSFL = zeros(PP2,2,NGP2);
+
+    if(MODE==0)
+        % EVENLY SPACED NODES
+        XIS = linspace(-1, 1, P+1);
+    else
+        % NODES AT THE GLL LOCATIONS
+        XIS = GLL1D(P);
+    end
+    
+    for I = 1:NGP2
+        [SFL,DSFL] = SHAPEQP(IPTS(I,1),IPTS(I,2),P,XIS);
+        ISFL(:,I) = SFL;
+        IDSFL(:,:,I) = DSFL;
+    end
+end
